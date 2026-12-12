@@ -1,0 +1,40 @@
+HourDeck Source-Available Proprietary License
+
+Copyright (c) 2026 Kuvers. All rights reserved.
+
+This repository and its source code, documentation, UI assets, and compiled
+binaries ("Software") are the proprietary intellectual property of Kuvers.
+
+1. Permitted Personal Use
+You may view the source code in this repository for personal inspection and
+compile or run unmodified copies of the Software solely for your own personal,
+non-commercial use.
+
+2. Restrictions
+Unless you have obtained prior written permission from Kuvers, you may NOT:
+  a) Copy, reproduce, or mirror the source code or assets to redistribute them
+     publicly or privately;
+  b) Modify, adapt, translate, or create derivative works of the Software for
+     distribution;
+  c) Sell, rent, lease, sublicense, bundle, or otherwise commercially exploit
+     the Software or any part of it;
+  d) Remove or alter any copyright, authorship, or trademark notices
+     (including "HourDeck" and "Kuvers").
+
+3. Third-Party Components
+The Software incorporates third-party open-source libraries (listed in
+NOTICE.md and THIRD-PARTY-NOTICES.md), including SteamKit2 (LGPL-2.1),
+QRCoder (MIT), and Microsoft .NET libraries (MIT). Those components remain
+governed exclusively by their respective licenses. Nothing in this license
+restricts any rights granted to you by the LGPL-2.1 license with respect to
+the SteamKit2 library, including modifying SteamKit2 for your own use,
+relinking or replacing SteamKit2 with a compatible version, and reverse
+engineering solely to the extent required to debug modifications to SteamKit2
+in accordance with LGPL-2.1 Section 6.
+
+4. Disclaimer of Warranty and Liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+KUVERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM
+THE USE OF THE SOFTWARE.

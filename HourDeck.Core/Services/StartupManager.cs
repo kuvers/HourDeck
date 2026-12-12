@@ -1,0 +1,49 @@
+using Microsoft.Win32;
+
+namespace HourDeck;
+
+public static class StartupManager
+{
+    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string AppValueName = "PureIdle";
+
+    public static bool IsEnabled()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: false);
+            return key?.GetValue(AppValueName) is string val && !string.IsNullOrWhiteSpace(val);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool SetEnabled(bool enabled)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true)
+                            ?? Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true);
+            if (key is null) return false;
+
+            if (enabled)
+            {
+                var exe = Environment.ProcessPath;
+                if (string.IsNullOrEmpty(exe)) return false;
+                key.SetValue(AppValueName, $"\"{exe}\" --minimized", RegistryValueKind.String);
+            }
+            else
+            {
+                key.DeleteValue(AppValueName, throwOnMissingValue: false);
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            CrashLogger.Log("StartupManager.SetEnabled", ex);
+            return false;
+        }
+    }
+}

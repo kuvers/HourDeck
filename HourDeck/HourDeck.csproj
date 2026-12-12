@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <AssemblyName>HourDeck</AssemblyName>
+    <RootNamespace>HourDeck</RootNamespace>
+    <AssemblyTitle>HourDeck — Hour Booster</AssemblyTitle>
+    <Product>HourDeck — Hour Booster</Product>
+    <FileDescription>HourDeck — Hour Booster</FileDescription>
+    <Version>1.0.0</Version>
+    <Authors>Kuvers</Authors>
+    <Company>Kuvers</Company>
+    <Copyright>Copyright (c) 2026 Kuvers. All rights reserved.</Copyright>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Description>HourDeck — Hour Booster: minimalist, clean-protocol Steam hour idler.</Description>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="HourDeck.CHANGELOG.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HourDeck.Core\HourDeck.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+  </ItemGroup>
+
+</Project>

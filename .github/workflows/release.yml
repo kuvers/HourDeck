@@ -1,0 +1,298 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.0.0)'
+        required: false
+        default: '1.0.0'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.resolve_version.outputs.version }}
+      asm_version: ${{ steps.resolve_version.outputs.asm_version }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Release Version from Git Tag
+        id: resolve_version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $raw = if ($env:GITHUB_REF_NAME -match '^v?(\d+\.\d+\.\d+(?:\.\d+)?)$') {
+            $Matches[1]
+          } elseif ('${{ github.event.inputs.version }}' -match '^v?(\d+\.\d+\.\d+(?:\.\d+)?)$') {
+            $Matches[1]
+          } else {
+            '1.0.0'
+          }
+
+          $parts = $raw.Split('.')
+          $ver = if ($parts.Length -ge 3) { "$($parts[0]).$($parts[1]).$($parts[2])" } else { '1.0.0' }
+          $asmVer = if ($parts.Length -ge 4) { "$($parts[0]).$($parts[1]).$($parts[2]).$($parts[3])" } else { "$ver.0" }
+
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "asm_version=$asmVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Resolved release version: $ver (Assembly/FileVersion: $asmVer)"
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet restore HourDeck.sln
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check NuGet Vulnerabilities
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path ./artifacts | Out-Null
+          $auditOutput = dotnet list HourDeck.sln package --vulnerable --include-transitive 2>&1 | Out-String
+          $auditOutput | Out-File -FilePath ./artifacts/nuget-audit.txt -Encoding utf8
+          Write-Host $auditOutput
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($auditOutput -match 'has the following vulnerable packages' -or $auditOutput -match '\b(Critical|High|Moderate|Low)\b\s+https://') {
+            Write-Error "Vulnerable NuGet packages detected. Release blocked."
+            exit 1
+          }
+
+      - name: Build Solution (Release)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = "${{ steps.resolve_version.outputs.version }}"
+          $asmVer = "${{ steps.resolve_version.outputs.asm_version }}"
+          dotnet build HourDeck.sln -c Release --no-restore -p:Version=$ver -p:AssemblyVersion=$asmVer -p:FileVersion=$asmVer -flp:LogFile=./artifacts/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run xUnit Tests (Release)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path ./artifacts/test-results | Out-Null
+          dotnet test HourDeck.Tests\HourDeck.Tests.csproj -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory ./artifacts/test-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Build Logs, NuGet Audit & Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HourDeck-logs-and-tests
+          path: |
+            ./artifacts/build.log
+            ./artifacts/nuget-audit.txt
+            ./artifacts/test-results/**
+
+      - name: Publish Self-Contained Payload & Package Portable ZIP (win-x64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = "${{ steps.resolve_version.outputs.version }}"
+          $asmVer = "${{ steps.resolve_version.outputs.asm_version }}"
+
+          if (Test-Path "./publish-portable") { Remove-Item -Recurse -Force "./publish-portable" }
+          if (Test-Path "./release-pkg") { Remove-Item -Recurse -Force "./release-pkg" }
+          New-Item -ItemType Directory -Force -Path "./publish-portable/HourDeck" | Out-Null
+          New-Item -ItemType Directory -Force -Path "./release-pkg" | Out-Null
+
+          if (Test-Path "LGPL-2.1.txt") {
+            $lgplSource = "LGPL-2.1.txt"
+          } else {
+            $lgplUrls = @(
+              "https://raw.githubusercontent.com/SteamRE/SteamKit/master/SteamKit2/LICENSE.txt",
+              "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
+            )
+            $downloaded = $false
+            foreach ($u in $lgplUrls) {
+              try {
+                Invoke-WebRequest -Uri $u -OutFile "./LGPL-2.1.txt" -UseBasicParsing -TimeoutSec 20
+                if ((Test-Path "./LGPL-2.1.txt") -and (Get-Item "./LGPL-2.1.txt").Length -gt 1000) {
+                  $downloaded = $true
+                  break
+                }
+              } catch {
+                Write-Warning "Failed to fetch LGPL-2.1 from $u : $_"
+              }
+            }
+            if (-not $downloaded) {
+              Write-Error "Could not download LGPL-2.1.txt from any source."
+              exit 1
+            }
+            $lgplSource = "./LGPL-2.1.txt"
+          }
+
+          # Self-contained multi-file publish (keeps SteamKit2.dll, native libs & --stub intact)
+          dotnet publish HourDeck\HourDeck.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:DebugType=none -p:DebugSymbols=false -p:Version=$ver -p:AssemblyVersion=$asmVer -p:FileVersion=$asmVer -o ./publish-portable/HourDeck
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -Path "LICENSE", "NOTICE.md", "THIRD-PARTY-NOTICES.md", $lgplSource -Destination "./publish-portable/HourDeck/" -Force
+
+          $required = @("HourDeck.exe", "HourDeck.dll", "SteamKit2.dll", "QRCoder.dll", "coreclr.dll", "LGPL-2.1.txt", "LICENSE", "NOTICE.md", "THIRD-PARTY-NOTICES.md")
+          foreach ($file in $required) {
+            $full = Join-Path "./publish-portable/HourDeck" $file
+            if (-not (Test-Path $full) -or (Get-Item $full).Length -le 0) {
+              Write-Error "Required release file missing or empty: $file"
+              exit 1
+            }
+          }
+
+          # Package single root folder HourDeck/ inside HourDeck-win-x64.zip
+          Compress-Archive -Path ./publish-portable/HourDeck -DestinationPath ./release-pkg/HourDeck-win-x64.zip -Force
+
+      - name: Build Windows Installer (HourDeck-Setup.exe)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $iscc) {
+            $candidates = @(
+              "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+              "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+            )
+            $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          if (-not (Test-Path $iscc)) {
+            Write-Error "Inno Setup compiler (ISCC.exe) not found."
+            exit 1
+          }
+
+          $ver = "${{ steps.resolve_version.outputs.version }}"
+          & $iscc "/DMyAppVersion=$ver" "/DPublishDir=..\publish-portable\HourDeck" "installer\HourDeck.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify Release Files, Portable ZIP Structure & Generate SHA-256 Checksums
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path "./release-pkg/HourDeck-win-x64.zip"))
+          try {
+            $entries = $zip.Entries | Where-Object { $_.FullName -notlike '*/' } | Select-Object -ExpandProperty FullName
+            if ($entries.Count -eq 0) {
+              Write-Error "ZIP archive is empty."
+              exit 1
+            }
+
+            foreach ($entry in $entries) {
+              if ($entry -notlike 'HourDeck/*') {
+                Write-Error "Unexpected file outside root HourDeck/ folder in ZIP: $entry"
+                exit 1
+              }
+              if ($entry -match '\.(cs|csproj|sln|xaml|pdb|iss)$' -or $entry -like 'HourDeck/docs/*' -or $entry -like 'HourDeck/installer/*' -or $entry -like 'HourDeck/.github/*' -or $entry -like 'HourDeck/HourDeck/*' -or $entry -like 'HourDeck/HourDeck.Core/*' -or $entry -like 'HourDeck/HourDeck.Tests*') {
+                Write-Error "Unexpected source, test, or build artifact in ZIP: $entry"
+                exit 1
+              }
+            }
+
+            $requiredZip = @(
+              "HourDeck/HourDeck.exe",
+              "HourDeck/HourDeck.dll",
+              "HourDeck/SteamKit2.dll",
+              "HourDeck/QRCoder.dll",
+              "HourDeck/coreclr.dll",
+              "HourDeck/LGPL-2.1.txt",
+              "HourDeck/LICENSE",
+              "HourDeck/NOTICE.md",
+              "HourDeck/THIRD-PARTY-NOTICES.md"
+            )
+            foreach ($req in $requiredZip) {
+              if ($entries -notcontains $req) {
+                Write-Error "ZIP archive missing required entry: $req"
+                exit 1
+              }
+            }
+          } finally {
+            $zip.Dispose()
+          }
+
+          foreach ($name in @("HourDeck-Setup.exe", "HourDeck-win-x64.zip")) {
+            $path = "./release-pkg/$name"
+            if (-not (Test-Path $path) -or (Get-Item $path).Length -le 0) {
+              Write-Error "Release artifact missing or empty: $path"
+              exit 1
+            }
+            $hash = (Get-FileHash $path -Algorithm SHA256).Hash.ToLower()
+            [System.IO.File]::WriteAllText((Join-Path (Resolve-Path "./release-pkg") "$name.sha256"), "$hash  $name`n", [System.Text.UTF8Encoding]::new($false))
+            $written = (Get-Content "$path.sha256" -Raw).Trim()
+            if (-not $written.StartsWith($hash)) {
+              Write-Error "SHA-256 verification failed for $name"
+              exit 1
+            }
+          }
+
+      - name: Attest Build Provenance (Installer)
+        if: github.event.repository.private == false
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: './release-pkg/HourDeck-Setup.exe'
+
+      - name: Attest Build Provenance (Portable ZIP)
+        if: github.event.repository.private == false
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: './release-pkg/HourDeck-win-x64.zip'
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: HourDeck-win-x64
+          path: |
+            ./release-pkg/HourDeck-Setup.exe
+            ./release-pkg/HourDeck-Setup.exe.sha256
+            ./release-pkg/HourDeck-win-x64.zip
+            ./release-pkg/HourDeck-win-x64.zip.sha256
+
+  publish-release:
+    needs: build-and-test
+    if: success() && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Release Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: HourDeck-win-x64
+          path: ./release-files
+
+      - name: Verify Release Packages & SHA-256 Present
+        run: |
+          set -euo pipefail
+          test -s ./release-files/HourDeck-Setup.exe
+          test -s ./release-files/HourDeck-Setup.exe.sha256
+          test -s ./release-files/HourDeck-win-x64.zip
+          test -s ./release-files/HourDeck-win-x64.zip.sha256
+          (cd ./release-files && sha256sum -c HourDeck-Setup.exe.sha256 && sha256sum -c HourDeck-win-x64.zip.sha256)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: HourDeck v${{ needs.build-and-test.outputs.version }}
+          files: |
+            ./release-files/HourDeck-Setup.exe
+            ./release-files/HourDeck-Setup.exe.sha256
+            ./release-files/HourDeck-win-x64.zip
+            ./release-files/HourDeck-win-x64.zip.sha256
