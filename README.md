@@ -7,7 +7,7 @@
 **Minimalist, clean-protocol Steam hour booster for Windows 10 & 11.**  
 Created by **Kuvers**
 
-[Download Installer (.exe)](https://github.com/kuvers/HourDeck/releases/latest/download/HourDeck-Setup.exe) · [Download Portable (.zip)](https://github.com/kuvers/HourDeck/releases/latest/download/HourDeck-win-x64.zip) · [All Releases](https://github.com/kuvers/HourDeck/releases) · [Telegram](https://t.me/HourDeck) · [Report Issue](https://github.com/kuvers/HourDeck/issues)
+[Download Installer (.exe)](https://github.com/kuvers/HourDeck/releases/latest/download/HourDeck-Setup.exe) · [Download Portable (.zip)](https://github.com/kuvers/HourDeck/releases/latest/download/HourDeck-win-x64.zip) · [All Releases](https://github.com/kuvers/HourDeck/releases) · [Report Issue](https://github.com/kuvers/HourDeck/issues)
 
 </div>
 
