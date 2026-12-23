@@ -54,7 +54,7 @@ Get-ChildItem .\release-pkg
 4. **Steam Auth & Idling:** Add an account (QR or Steam Guard), start/pause idling, and verify `SteamKit2.dll` and `Local Steam` work normally.
 5. **PC Reboot:** Reboot Windows 11 (and optionally test *Launch with Windows* + *Resume idling on startup*).
 6. **Upgrade Over Existing Version:** Run a newer `HourDeck-Setup.exe` while HourDeck is running (confirm prompt to close running instance) and verify:
-   - `%AppData%\PureIdle\config.json` and DPAPI tokens remain intact (accounts and game lists preserved without re-login).
+   - `%AppData%\HourDeck\config.json` and DPAPI tokens remain intact (accounts and game lists preserved without re-login).
    - No stale DLL conflicts remain in the install folder.
-7. **Uninstall:** Uninstall via Windows *Installed Apps* or Start Menu; verify program files, shortcuts, and `HKCU\...\Run\PureIdle` are removed, while `%AppData%\PureIdle` is preserved unless explicitly confirmed in the prompt.
+7. **Uninstall:** Uninstall via Windows *Installed Apps* or Start Menu; verify program files, shortcuts, and `HKCU\...\Run\HourDeck` are removed, while `%AppData%\HourDeck` is preserved unless explicitly confirmed in the prompt.
 8. **Reinstall After Uninstall:** Run `HourDeck-Setup.exe` again and confirm clean installation and config restoration.

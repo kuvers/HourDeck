@@ -10,5 +10,5 @@ If you discover a security issue (for example, token exposure, DPAPI handling fl
 3. Include steps to reproduce, affected files, and potential impact.
 
 ## Local Data Handling
-- Refresh tokens are encrypted with Windows DPAPI (`DataProtectionScope.CurrentUser` + application entropy) in `%AppData%\PureIdle\config.json`.
-- Crash logs in `%AppData%\PureIdle\error.log` automatically redact JWTs and sensitive tokens.
+- Refresh tokens are encrypted with Windows DPAPI (`DataProtectionScope.CurrentUser` + application entropy) in `%AppData%\HourDeck\config.json`.
+- Crash logs in `%AppData%\HourDeck\error.log` automatically redact JWTs and sensitive tokens.

@@ -13,11 +13,16 @@ namespace HourDeck;
 public static class Storage
 {
     private static readonly object Sync = new();
-    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("PureIdle_DPAPI_v1");
+    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("HourDeck_DPAPI_v1");
+    private static readonly byte[] LegacyEntropy = Encoding.UTF8.GetBytes("PureIdle_DPAPI_v1");
+
+    public static readonly string LegacyConfigDir = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "PureIdle");
 
     public static readonly string DefaultConfigDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "PureIdle");
+        "HourDeck");
 
     public static readonly string DefaultConfigPath = Path.Combine(DefaultConfigDir, "config.json");
 
@@ -27,7 +32,44 @@ public static class Storage
         PropertyNameCaseInsensitive = true
     };
 
-    public static AppConfig Load() => Load(DefaultConfigPath);
+    public static AppConfig Load()
+    {
+        TryMigrateLegacyDirectory();
+        return Load(DefaultConfigPath);
+    }
+
+    private static void TryMigrateLegacyDirectory()
+    {
+        lock (Sync)
+        {
+            try
+            {
+                if (File.Exists(DefaultConfigPath))
+                    return;
+
+                var legacyConfigPath = Path.Combine(LegacyConfigDir, "config.json");
+                if (!File.Exists(legacyConfigPath))
+                    return;
+
+                Directory.CreateDirectory(DefaultConfigDir);
+                File.Copy(legacyConfigPath, DefaultConfigPath, overwrite: false);
+
+                var legacyBak = legacyConfigPath + ".bak";
+                var newBak = DefaultConfigPath + ".bak";
+                if (File.Exists(legacyBak) && !File.Exists(newBak))
+                    File.Copy(legacyBak, newBak, overwrite: false);
+
+                var legacyLog = Path.Combine(LegacyConfigDir, "error.log");
+                var newLog = Path.Combine(DefaultConfigDir, "error.log");
+                if (File.Exists(legacyLog) && !File.Exists(newLog))
+                    File.Copy(legacyLog, newLog, overwrite: false);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                CrashLogger.Log("Storage.TryMigrateLegacyDirectory", ex);
+            }
+        }
+    }
 
     public static AppConfig Load(string configPath)
     {
@@ -168,8 +210,16 @@ public static class Storage
             }
             catch (CryptographicException)
             {
-                var legacyBytes = ProtectedData.Unprotect(protectedBytes, null, DataProtectionScope.CurrentUser);
-                return Encoding.UTF8.GetString(legacyBytes);
+                try
+                {
+                    var legacyBytes = ProtectedData.Unprotect(protectedBytes, LegacyEntropy, DataProtectionScope.CurrentUser);
+                    return Encoding.UTF8.GetString(legacyBytes);
+                }
+                catch (CryptographicException)
+                {
+                    var unentropiedBytes = ProtectedData.Unprotect(protectedBytes, null, DataProtectionScope.CurrentUser);
+                    return Encoding.UTF8.GetString(unentropiedBytes);
+                }
             }
         }
         catch (CryptographicException)

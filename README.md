@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="logo.svg" width="84" height="84" alt="HourDeck Logo" />
+<img src="docs/logo.svg" width="84" height="84" alt="HourDeck Logo" />
 
 # HourDeck
 
 **Minimalist, clean-protocol Steam hour booster for Windows 10 & 11.**  
 Created by **Kuvers**
 
-[Download Installer (.exe)](https://github.com/kuvers/HourDeck/releases/latest/download/HourDeck-Setup.exe) · [Download Portable (.zip)](https://github.com/kuvers/HourDeck/releases/latest/download/HourDeck-win-x64.zip) · [All Releases](https://github.com/kuvers/HourDeck/releases) · [Report Issue](https://github.com/kuvers/HourDeck/issues)
+[Download Installer (.exe)](https://github.com/kuvers/HourDeck/releases/latest/download/HourDeck-Setup.exe) · [Download Portable (.zip)](https://github.com/kuvers/HourDeck/releases/latest/download/HourDeck-win-x64.zip) · [All Releases](https://github.com/kuvers/HourDeck/releases) · [Telegram](https://t.me/HourDeck) · [Report Issue](https://github.com/kuvers/HourDeck/issues)
 
 </div>
 
@@ -25,7 +25,7 @@ Both editions are self-contained and include the .NET 10 runtime (no extra downl
 > ```powershell
 > Get-FileHash .\HourDeck-Setup.exe -Algorithm SHA256
 > ```
-> Updating over an older version preserves all saved accounts, encrypted tokens, game lists, and settings in `%AppData%\PureIdle`.
+> Updating over an older version preserves all saved accounts, encrypted tokens, game lists, and settings in `%AppData%\HourDeck`.
 
 ## Features
 
@@ -48,8 +48,8 @@ Both editions are self-contained and include the .NET 10 runtime (no extra downl
 
 ## Security & Privacy
 
-- **DPAPI Encryption:** Refresh tokens are encrypted with `DataProtectionScope.CurrentUser` and application entropy in `%AppData%\PureIdle\config.json`.
-- **Local Crash Logs:** Stored only on your PC in `%AppData%\PureIdle\error.log` with automatic JWT/token redaction.
+- **DPAPI Encryption:** Refresh tokens are encrypted with `DataProtectionScope.CurrentUser` and application entropy in `%AppData%\HourDeck\config.json`.
+- **Local Crash Logs:** Stored only on your PC in `%AppData%\HourDeck\error.log` with automatic JWT/token redaction.
 - **Steam Notice:** Automated idling is used at your own discretion under Steam's Subscriber Agreement.
 
 ## Build from Source
@@ -67,4 +67,4 @@ See [docs/architecture.md](docs/architecture.md), [docs/development.md](docs/dev
 ## License
 
 Copyright (c) 2026 **Kuvers**. All rights reserved.  
-Distributed under a source-available proprietary license — see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), [TRADEMARKS.md](TRADEMARKS.md), and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Distributed under a source-available proprietary license — see [LICENSE](LICENSE), [NOTICE.md](docs/NOTICE.md), [TRADEMARKS.md](docs/TRADEMARKS.md), and [THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md).

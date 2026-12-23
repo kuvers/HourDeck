@@ -6,7 +6,7 @@
 ## Solution Layout
 - **`HourDeck.Core`** — Platform and UI-independent business logic:
   - `Models/ConfigModels.cs`: `AppConfig`, `AccountConfig`, `GameEntry`, `PersonaMode`, `WorkerState`.
-  - `Storage/ConfigStorage.cs`: Atomic JSON persistence (`%AppData%\PureIdle\config.json` + `.bak` fallback) and Windows DPAPI encryption (`DataProtectionScope.CurrentUser` + app entropy).
+  - `Storage/ConfigStorage.cs`: Atomic JSON persistence (`%AppData%\HourDeck\config.json` + `.bak` fallback) and Windows DPAPI encryption (`DataProtectionScope.CurrentUser` + app entropy).
   - `Services/SteamWorker.cs`: Autonomous `SteamKit2` client lifecycle, exponential reconnect backoff, conflict auto-pause, PICS library fetching (`IsSupportedAppType`: `game`, `application`, `demo`, `beta`), and generation guards (`_runGeneration`, `_libraryFetchGeneration`).
   - `Services/LocalSteamWorker.cs`: Passwordless local Steam mode using `--stub` child processes, `EventWaitHandle` graceful shutdown, `IStubProcess`/`ILocalSteamEnvironment` abstractions, and isolated Steam Community XML library lookup (`OwnedProfile` vs `PrivateProfileFallback` vs `OfflineFallback` vs `NotSignedIn`).
   - `Services/ReconnectPolicy.cs`, `StartupManager.cs`, `SystemHelpers.cs`: Slot/backoff policy, Windows startup registry helper, and sleep-prevention (`SetThreadExecutionState`).

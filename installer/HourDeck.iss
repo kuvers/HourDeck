@@ -3,7 +3,7 @@
 ; Copyright (c) 2026 Kuvers. All rights reserved.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 
 #ifndef PublishDir
@@ -64,7 +64,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [InstallDelete]
 ; Remove previous binaries and runtime libraries before copying new self-contained files
-; to prevent stale DLL conflicts during upgrades. User data in %AppData%\PureIdle is never touched.
+; to prevent stale DLL conflicts during upgrades. User data in %AppData%\HourDeck is never touched.
 Type: files; Name: "{app}\*.dll"
 Type: files; Name: "{app}\*.exe"
 Type: files; Name: "{app}\*.json"
@@ -96,11 +96,12 @@ begin
   if CurUninstallStep = usPostUninstall then
   begin
     // Remove per-user Windows startup entry if it was enabled in HourDeck
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'HourDeck');
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'PureIdle');
 
     if not UninstallSilent then
     begin
-      DataDir := ExpandConstant('{userappdata}\PureIdle');
+      DataDir := ExpandConstant('{userappdata}\HourDeck');
       if DirExists(DataDir) then
       begin
         PromptText := FmtMessage(CustomMessage('UninstallRemoveDataPrompt'), [DataDir]);
