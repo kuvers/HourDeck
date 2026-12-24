@@ -5,6 +5,7 @@ namespace HourDeck;
 
 public static partial class CrashLogger
 {
+    private const long MaxLogBytes = 1 * 1024 * 1024; // 1 MB rotation limit
     private static readonly object Sync = new();
 
     public static string DefaultLogPath => Path.Combine(Storage.DefaultConfigDir, "error.log");
@@ -31,6 +32,15 @@ public static partial class CrashLogger
             var line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{source}] {Sanitize(ex.ToString())}\n\n";
             lock (Sync)
             {
+                if (File.Exists(path))
+                {
+                    var info = new FileInfo(path);
+                    if (info.Length >= MaxLogBytes)
+                    {
+                        var oldPath = path + ".old";
+                        File.Move(path, oldPath, overwrite: true);
+                    }
+                }
                 File.AppendAllText(path, line);
             }
         }

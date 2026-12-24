@@ -1184,19 +1184,24 @@ public partial class MainWindow : Window
     {
         var filter = TxtAppIdInput.Text.Trim();
 
+        var nameIndex = GameNameHelper.BuildNameIndex(_config, vm.Config.Library);
         var merged = new Dictionary<uint, GameRowVm>();
         foreach (var g in vm.Config.Games)
-            merged[g.AppId] = new GameRowVm(g.AppId, g.Name, true);
+        {
+            var displayName = GameNameHelper.ResolveGameName(g.AppId, nameIndex, g.Name);
+            merged[g.AppId] = new GameRowVm(g.AppId, displayName, true);
+        }
         foreach (var l in vm.Config.Library)
         {
             if (!merged.ContainsKey(l.AppId))
-                merged[l.AppId] = new GameRowVm(l.AppId, l.Name, false);
+            {
+                var displayName = GameNameHelper.ResolveGameName(l.AppId, nameIndex, l.Name);
+                merged[l.AppId] = new GameRowVm(l.AppId, displayName, false);
+            }
         }
 
         var rows = merged.Values
-            .Where(r => string.IsNullOrEmpty(filter)
-                        || r.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)
-                        || r.AppId.ToString().Contains(filter))
+            .Where(r => GameNameHelper.MatchesSearch(r.Name, r.AppId, filter))
             .OrderByDescending(r => r.IsSelected)
             .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -1245,7 +1250,7 @@ public partial class MainWindow : Window
                 RefreshGamesList(vm);
                 return;
             }
-            var name = vm.Config.Library.FirstOrDefault(l => l.AppId == appId)?.Name ?? $"App {appId}";
+            var name = GameNameHelper.ResolveGameName(appId, _config, vm.Config.Library);
             vm.Config.Games.Add(new GameEntry { AppId = appId, Name = name });
         }
 
@@ -1277,7 +1282,8 @@ public partial class MainWindow : Window
             if (vm.Config.Games.Any(g => g.AppId == appId))
                 continue;
 
-            var knownName = vm.Config.Library.FirstOrDefault(l => l.AppId == appId)?.Name ?? $"App {appId}";
+            var urlName = GameNameHelper.TryExtractNameFromStoreUrl(TxtAppIdInput.Text, appId);
+            var knownName = GameNameHelper.ResolveGameName(appId, _config, vm.Config.Library, urlName);
             vm.Config.Games.Add(new GameEntry { AppId = appId, Name = knownName });
             added++;
         }

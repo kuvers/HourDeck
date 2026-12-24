@@ -8,6 +8,14 @@
 - Streamer mode, per-account event logs, and 8-language localization (EN, RU, ZH, ES, PT, DE, TR, PL).
 - Built-in About & Updates panel with release notes, SHA-256 verification, and optional auto-update.
 
+## [1.1.0] - 2026-12-23
+
+### Added
+- Added 1 MB log rotation (`error.log.old`) in `CrashLogger` for safe long-term 24/7 operation.
+- Added `GameNameHelper` with cross-account game name caching and built-in popular game titles so `Local Steam` shows real names (e.g. `Counter-Strike 2`, `Dota 2`, `PUBG: BATTLEGROUNDS`) instead of `App 730` when Steam is offline or rate-limited.
+- Added Steam Store URL slug extraction when importing games by link.
+- Added smart tokenized and shorthand alias search (`cs2`, `dota2`, `gta5`, `pubg`, `tf2`, etc.) in the games filter.
+
 ## [1.0.1] - 2026-12-23
 
 ### Changed
