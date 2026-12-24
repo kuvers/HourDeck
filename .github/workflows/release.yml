@@ -143,9 +143,9 @@ jobs:
           # Self-contained multi-file publish (keeps SteamKit2.dll, native libs & --stub intact)
           dotnet publish HourDeck\HourDeck.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:DebugType=none -p:DebugSymbols=false -p:Version=$ver -p:AssemblyVersion=$asmVer -p:FileVersion=$asmVer -o ./publish-portable/HourDeck
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item -Path "LICENSE", "NOTICE.md", "THIRD-PARTY-NOTICES.md", $lgplSource -Destination "./publish-portable/HourDeck/" -Force
+          Copy-Item -Path "LICENSE", "docs/NOTICE.md", "docs/THIRD-PARTY-NOTICES.md", $lgplSource -Destination "./publish-portable/HourDeck/" -Force
 
-          $required = @("HourDeck.exe", "HourDeck.dll", "SteamKit2.dll", "QRCoder.dll", "coreclr.dll", "LGPL-2.1.txt", "LICENSE", "NOTICE.md", "THIRD-PARTY-NOTICES.md")
+          $required = @("HourDeck.exe", "HourDeck.dll", "SteamKit2.dll", "QRCoder.dll", "coreclr.dll", "LGPL-2.1.txt", "LICENSE", "docs/NOTICE.md", "docs/THIRD-PARTY-NOTICES.md")
           foreach ($file in $required) {
             $full = Join-Path "./publish-portable/HourDeck" $file
             if (-not (Test-Path $full) -or (Get-Item $full).Length -le 0) {
