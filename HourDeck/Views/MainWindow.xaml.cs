@@ -1230,6 +1230,12 @@ public partial class MainWindow : Window
         }
         int maxSlots = ReconnectPolicy.GetMaxGameSlots(vm.IsLocal ? null : vm.Config.CustomGameTitle);
         TxtGameCount.Text = vm.Config.Library.Count > 0 ? $"{vm.Config.Games.Count} / {maxSlots} ({vm.Config.Library.Count})" : $"{vm.Config.Games.Count} / {maxSlots}";
+        var selectedCount = vm.Config.Games.Count;
+        TxtGameCount.Foreground = selectedCount >= 32
+            ? UpdateErrorBrush
+            : selectedCount >= 28
+                ? FreezeBrush(245, 158, 11, 255)
+                : (System.Windows.Media.Brush)FindResource("TextSecondary");
     }
 
     private void ToggleGameSelection_Click(object sender, RoutedEventArgs e)
@@ -1696,7 +1702,7 @@ public partial class MainWindow : Window
             TxtChangelogTitle.Text = string.Format(Lang.T("about_whats_new"), newStr);
             TxtChangelogBody.Text = string.IsNullOrWhiteSpace(_availableUpdate.ReleaseNotes)
                 ? Lang.T("update_no_notes")
-                : _availableUpdate.ReleaseNotes;
+                : FormatReleaseNotes(_availableUpdate.ReleaseNotes);
         }
         else
         {
@@ -2171,5 +2177,22 @@ public partial class MainWindow : Window
             window.ShowPhoneConfirmHint();
             return Task.FromResult(true);
         }
+    }
+
+    private static string FormatReleaseNotes(string raw)
+    {
+        var lines = raw.Replace("\r\n", "\n").Split('\n');
+        var sb = new System.Text.StringBuilder();
+        foreach (var line in lines)
+        {
+            var s = line.Trim();
+            if (s.StartsWith("### ")) s = s.Substring(4);
+            else if (s.StartsWith("## ")) s = s.Substring(3);
+            else if (s.StartsWith("# ")) s = s.Substring(2);
+            else if (s.StartsWith("- ")) s = "• " + s.Substring(2);
+            s = s.Replace("`", "").Replace("**", "");
+            sb.AppendLine(s);
+        }
+        return sb.ToString().Trim();
     }
 }

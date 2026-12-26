@@ -268,7 +268,7 @@
                                     <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollTrackPageButton}"/>
                                 </Track.DecreaseRepeatButton>
                                 <Track.Thumb>
-                                    <Thumb>
+                                    <Thumb MinHeight="32">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
                                                 <Border x:Name="ThumbBd" Background="#30FFFFFF" CornerRadius="3" Margin="2,2"/>

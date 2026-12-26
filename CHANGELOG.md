@@ -8,6 +8,12 @@
 - Streamer mode, per-account event logs, and 8-language localization (EN, RU, ZH, ES, PT, DE, TR, PL).
 - Built-in About & Updates panel with release notes, SHA-256 verification, and optional auto-update.
 
+## [1.2.0] - 2026-12-26
+
+### Changed
+- **Usable scrollbar thumb:** Added `MinHeight="32"` to the dark minimalist scrollbar `Thumb` so long game lists (300+ titles) never shrink the scrollbar to a tiny dot.
+- **Cleaner labels:** Shortened `Auto-stop` label (`Авто-стоп, мин:` / `Auto-stop, min:`) for a tidier account header.
+
 ## [1.1.1] - 2026-12-26
 
 ### Changed
