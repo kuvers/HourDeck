@@ -28,6 +28,7 @@ public sealed class GameEntry
     public uint AppId { get; set; }
     public string Name { get; set; } = string.Empty;
     public int PlaytimeMinutes { get; set; }
+    public double TargetHours { get; set; }
 }
 
 public sealed class AccountConfig

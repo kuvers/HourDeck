@@ -1190,20 +1190,22 @@ public partial class MainWindow : Window
         foreach (var g in vm.Config.Games)
         {
             var displayName = GameNameHelper.ResolveGameName(g.AppId, nameIndex, g.Name);
-            merged[g.AppId] = new GameRowVm(g.AppId, displayName, true, FormatPlaytime(g.PlaytimeMinutes));
+            merged[g.AppId] = new GameRowVm(g.AppId, displayName, true, FormatPlaytime(g.PlaytimeMinutes, g.TargetHours));
         }
         foreach (var l in vm.Config.Library)
         {
             if (!merged.ContainsKey(l.AppId))
             {
                 var displayName = GameNameHelper.ResolveGameName(l.AppId, nameIndex, l.Name);
-                merged[l.AppId] = new GameRowVm(l.AppId, displayName, false, FormatPlaytime(l.PlaytimeMinutes));
+                merged[l.AppId] = new GameRowVm(l.AppId, displayName, false, FormatPlaytime(l.PlaytimeMinutes, l.TargetHours));
             }
         }
 
         var rows = merged.Values
             .Where(r => GameNameHelper.MatchesSearch(r.Name, r.AppId, filter))
             .OrderByDescending(r => r.IsSelected)
+            .ThenByDescending(r => vm.Config.Games.FirstOrDefault(g => g.AppId == r.AppId)?.PlaytimeMinutes
+                ?? vm.Config.Library.FirstOrDefault(l => l.AppId == r.AppId)?.PlaytimeMinutes ?? 0)
             .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
@@ -2196,11 +2198,16 @@ public partial class MainWindow : Window
         return sb.ToString().Trim();
     }
 
-    private static string FormatPlaytime(int minutes)
+    private static string FormatPlaytime(int minutes, double targetHours = 0)
     {
+        bool isRu = Lang.Current == "ru";
+        if (targetHours > 0)
+        {
+            double hrs = minutes / 60.0;
+            return isRu ? $"{hrs:0.0} / {targetHours:0.#} ч" : $"{hrs:0.0} / {targetHours:0.#} h";
+        }
         if (minutes <= 0)
             return string.Empty;
-        bool isRu = Lang.Current == "ru";
         if (minutes < 60)
             return isRu ? $"{minutes} м" : $"{minutes} m";
         double hours = minutes / 60.0;

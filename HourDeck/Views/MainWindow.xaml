@@ -266,16 +266,16 @@
                                     <TextBox x:Name="TxtAutoStopMin" Width="58" MaxLength="5" Style="{StaticResource MatteTextBox}"
                                              Padding="6,3" FontSize="11.5" HorizontalContentAlignment="Center"
                                              LostFocus="TxtAutoStopMin_Save" KeyDown="TxtAutoStopMin_KeyDown"/>
-                                    <Button x:Name="BtnAutoStopHelp" Content="?" Width="20" Height="20" Padding="0"
+                                    <Button x:Name="BtnAutoStopHelp" Content="?" Width="22" Height="22" Padding="0"
                                             Margin="6,0,0,0" VerticalAlignment="Center"
-                                            FontSize="11" Foreground="{StaticResource TextSecondary}"
-                                            Style="{StaticResource MatteButton}" BorderThickness="0" Background="Transparent"
+                                            FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"
+                                            Style="{StaticResource MatteButton}" BorderBrush="#38FFFFFF" BorderThickness="1" Background="#14FFFFFF"
                                             Click="AutoStopHelp_Click"/>
                                     <Popup x:Name="AutoStopHelpPopup" PlacementTarget="{Binding ElementName=BtnAutoStopHelp}"
                                            Placement="Top" VerticalOffset="-6" StaysOpen="False" AllowsTransparency="True">
                                         <Border Background="#FA181B20" BorderBrush="#2EFFFFFF" BorderThickness="1"
                                                 CornerRadius="10" Padding="12,10" MaxWidth="260">
-                                            <TextBlock Text="0 = выкл (без ограничения времени). Укажите число минут — аккаунт сам остановится по таймеру."
+                                            <TextBlock Text="Общий таймер для всех запущенных игр на этом аккаунте. Введите число минут и нажмите Enter — когда время выйдет, весь аккаунт остановится. Чтобы отключить, введите 0."
                                                        TextWrapping="Wrap" Foreground="{StaticResource TextPrimary}"
                                                        FontSize="11.5" LineHeight="17"/>
                                         </Border>
