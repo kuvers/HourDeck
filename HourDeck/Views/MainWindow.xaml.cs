@@ -1190,14 +1190,14 @@ public partial class MainWindow : Window
         foreach (var g in vm.Config.Games)
         {
             var displayName = GameNameHelper.ResolveGameName(g.AppId, nameIndex, g.Name);
-            merged[g.AppId] = new GameRowVm(g.AppId, displayName, true);
+            merged[g.AppId] = new GameRowVm(g.AppId, displayName, true, FormatPlaytime(g.PlaytimeMinutes));
         }
         foreach (var l in vm.Config.Library)
         {
             if (!merged.ContainsKey(l.AppId))
             {
                 var displayName = GameNameHelper.ResolveGameName(l.AppId, nameIndex, l.Name);
-                merged[l.AppId] = new GameRowVm(l.AppId, displayName, false);
+                merged[l.AppId] = new GameRowVm(l.AppId, displayName, false, FormatPlaytime(l.PlaytimeMinutes));
             }
         }
 
@@ -2194,5 +2194,21 @@ public partial class MainWindow : Window
             sb.AppendLine(s);
         }
         return sb.ToString().Trim();
+    }
+
+    private static string FormatPlaytime(int minutes)
+    {
+        if (minutes <= 0)
+            return string.Empty;
+        bool isRu = Lang.Current == "ru";
+        if (minutes < 60)
+            return isRu ? $"{minutes} м" : $"{minutes} m";
+        double hours = minutes / 60.0;
+        return isRu ? $"{hours:0.0} ч" : $"{hours:0.0} h";
+    }
+
+    private void AutoStopHelp_Click(object sender, RoutedEventArgs e)
+    {
+        AutoStopHelpPopup.IsOpen = !AutoStopHelpPopup.IsOpen;
     }
 }

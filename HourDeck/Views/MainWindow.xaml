@@ -260,12 +260,26 @@
                                           Style="{StaticResource MatteCheckBox}" Margin="0,0,0,6"
                                           Click="ChkAutoPause_Click"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock x:Name="LblAutoStop" ToolTip="0 = выкл (без ограничения времени). Укажите минуты для автоматической остановки." Text="Auto-stop (min, 0 = off):"
+                                    <TextBlock x:Name="LblAutoStop" Text="Auto-stop, min:"
                                                Foreground="{StaticResource TextSecondary}" FontSize="11.5"
                                                VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <TextBox x:Name="TxtAutoStopMin" Width="58" MaxLength="5" Style="{StaticResource MatteTextBox}"
                                              Padding="6,3" FontSize="11.5" HorizontalContentAlignment="Center"
                                              LostFocus="TxtAutoStopMin_Save" KeyDown="TxtAutoStopMin_KeyDown"/>
+                                    <Button x:Name="BtnAutoStopHelp" Content="?" Width="20" Height="20" Padding="0"
+                                            Margin="6,0,0,0" VerticalAlignment="Center"
+                                            FontSize="11" Foreground="{StaticResource TextSecondary}"
+                                            Style="{StaticResource MatteButton}" BorderThickness="0" Background="Transparent"
+                                            Click="AutoStopHelp_Click"/>
+                                    <Popup x:Name="AutoStopHelpPopup" PlacementTarget="{Binding ElementName=BtnAutoStopHelp}"
+                                           Placement="Top" VerticalOffset="-6" StaysOpen="False" AllowsTransparency="True">
+                                        <Border Background="#FA181B20" BorderBrush="#2EFFFFFF" BorderThickness="1"
+                                                CornerRadius="10" Padding="12,10" MaxWidth="260">
+                                            <TextBlock Text="0 = выкл (без ограничения времени). Укажите число минут — аккаунт сам остановится по таймеру."
+                                                       TextWrapping="Wrap" Foreground="{StaticResource TextPrimary}"
+                                                       FontSize="11.5" LineHeight="17"/>
+                                        </Border>
+                                    </Popup>
                                 </StackPanel>
                                 <Grid x:Name="CustomTitleRow" Margin="0,0,0,8">
                                     <TextBox x:Name="TxtCustomTitle" Style="{StaticResource MatteTextBox}"

@@ -9,7 +9,7 @@ using System.ComponentModel;
 namespace HourDeck;
 
 public sealed record FaqItem(string Question, string Answer);
-public sealed record GameRowVm(uint AppId, string Name, bool IsSelected);
+public sealed record GameRowVm(uint AppId, string Name, bool IsSelected, string PlaytimeDisplay = "");
 
 public enum AccountLogLevel
 {
