@@ -8,6 +8,13 @@
 - Streamer mode, per-account event logs, and 8-language localization (EN, RU, ZH, ES, PT, DE, TR, PL).
 - Built-in About & Updates panel with release notes, SHA-256 verification, and optional auto-update.
 
+## [1.1.1] - 2026-12-26
+
+### Changed
+- **Auto-resume on startup:** When *Continue idling on startup* is enabled, all accounts with selected games now start automatically on boot even if paused before shutdown, with a gentler 1000 ms stagger delay.
+- **UI polish:** Shortened auto-update checkbox label so it never clips, cleaned up Markdown symbols in release notes, improved game list scrollbar usability, and highlighted the `32 / 32` game counter when approaching or hitting Steam's limit.
+- **Cleanup:** Removed legacy `PureIdle` autostart registry cleanup entry from the installer.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added

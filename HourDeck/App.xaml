@@ -216,9 +216,12 @@
                             <Border x:Name="Box" Width="16" Height="16" CornerRadius="4"
                                     Background="#14FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1"
                                     Margin="0,0,8,0">
-                                <Path x:Name="Check" Data="M3,8 L6.5,11.5 L13,4.5"
+                                <Path x:Name="Check" Data="M2.5,7.2 L5.8,10.5 L11.5,3.8"
                                       Stroke="#FFFFFF" StrokeThickness="1.8"
-                                      Visibility="Collapsed" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      SnapsToDevicePixels="False" UseLayoutRounding="False"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Visibility="Collapsed"/>
                             </Border>
                             <ContentPresenter VerticalAlignment="Center"/>
                         </StackPanel>

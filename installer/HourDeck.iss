@@ -3,7 +3,7 @@
 ; Copyright (c) 2026 Kuvers. All rights reserved.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.1.0"
+  #define MyAppVersion "1.1.1"
 #endif
 
 #ifndef PublishDir
@@ -97,7 +97,6 @@ begin
   begin
     // Remove per-user Windows startup entry if it was enabled in HourDeck
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'HourDeck');
-    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'PureIdle');
 
     if not UninstallSilent then
     begin

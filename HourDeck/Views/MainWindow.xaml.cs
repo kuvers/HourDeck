@@ -762,19 +762,20 @@ public partial class MainWindow : Window
     {
         try
         {
-            foreach (var acc in _config.Accounts.Where(a => a.WasRunning && a.Games.Count > 0).ToList())
+            foreach (var acc in _config.Accounts.Where(a => a.Games.Count > 0).ToList())
             {
                 if (_reallyClosing) return;
-                if (!acc.WasRunning || _pendingToggles.Contains(acc.Username))
+                if (_pendingToggles.Contains(acc.Username))
                     continue;
                 if (_workers.TryGetValue(acc.Username, out var worker))
                 {
+                    acc.WasRunning = true;
                     worker.Start();
-                    await Task.Delay(400);
+                    await Task.Delay(1000);
                 }
             }
 
-            if (_config.LocalWasRunning && _config.LocalGames.Count > 0)
+            if (_config.LocalGames.Count > 0)
             {
                 // On Windows boot, Steam PC client may take 10-30s to sign in
                 for (int attempt = 0; attempt < 6 && !_reallyClosing && _config.LocalWasRunning && !_localWorker.IsRunning; attempt++)

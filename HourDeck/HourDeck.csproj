@@ -13,12 +13,12 @@
     <AssemblyTitle>HourDeck — Hour Booster</AssemblyTitle>
     <Product>HourDeck — Hour Booster</Product>
     <FileDescription>HourDeck — Hour Booster</FileDescription>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Authors>Kuvers</Authors>
     <Company>Kuvers</Company>
     <Copyright>Copyright (c) 2026 Kuvers. All rights reserved.</Copyright>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
+    <AssemblyVersion>1.1.1.0</AssemblyVersion>
+    <FileVersion>1.1.1.0</FileVersion>
     <Description>HourDeck — Hour Booster: minimalist, clean-protocol Steam hour idler.</Description>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>

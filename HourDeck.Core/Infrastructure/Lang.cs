@@ -253,7 +253,7 @@ public static class Lang
             ["update_verifying"] = "Проверка контрольной суммы (SHA-256)...",
             ["update_installing"] = "Установка обновления и перезапуск...",
             ["update_failed"] = "Ошибка обновления: {0}",
-            ["update_auto_chk"] = "Автоматически скачивать и устанавливать обновления",
+            ["update_auto_chk"] = "Автоустановка обновлений",
             ["update_no_notes"] = "Список изменений не указан.",
             ["autostop_label"] = "Авто-стоп (мин, 0 = выкл):",
             ["autostop_triggered"] = "Авто-стоп через {0} мин",

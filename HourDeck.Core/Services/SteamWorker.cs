@@ -267,9 +267,33 @@ public sealed class SteamWorker : IDisposable, IAsyncDisposable
 
             if (sessionReplaced && _account.AutoPauseOnConflict)
             {
-                _userStopped = true;
                 SetState(WorkerState.ReplacedElsewhere, Lang.T("status_replaced"));
-                return;
+                try
+                {
+                    // Initial grace period so Steam finishes handing off the session to the real game
+                    await Task.Delay(TimeSpan.FromSeconds(30), ct).ConfigureAwait(false);
+                    while (!_userStopped && !ct.IsCancellationRequested)
+                    {
+                        if (!IsLocalSteamGameRunning())
+                        {
+                            // Wait an extra 15s to confirm the game wasn't just restarted
+                            await Task.Delay(TimeSpan.FromSeconds(15), ct).ConfigureAwait(false);
+                            if (!IsLocalSteamGameRunning())
+                                break;
+                        }
+                        await Task.Delay(TimeSpan.FromSeconds(15), ct).ConfigureAwait(false);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (_userStopped || ct.IsCancellationRequested)
+                    return;
+
+                _reconnectAttempts = 0;
+                continue;
             }
 
             _reconnectAttempts++;
@@ -573,4 +597,22 @@ public sealed class SteamWorker : IDisposable, IAsyncDisposable
             var poll = await session.PollingWaitForResultAsync(ct).ConfigureAwait(false);
             return (poll.AccountName, poll.RefreshToken);
         }, ct);
+
+    private static bool IsLocalSteamGameRunning()
+    {
+        if (!OperatingSystem.IsWindows())
+            return false;
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
+            var val = key?.GetValue("RunningAppID");
+            if (val is int i) return i > 0;
+            if (val is long l) return l > 0;
+            if (val != null && int.TryParse(val.ToString(), out var parsed)) return parsed > 0;
+        }
+        catch
+        {
+        }
+        return false;
+    }
 }
