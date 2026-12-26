@@ -116,22 +116,29 @@ jobs:
 
           if (Test-Path "LGPL-2.1.txt") {
             $lgplSource = "LGPL-2.1.txt"
+          } elseif (Test-Path "docs/LGPL-2.1.txt") {
+            $lgplSource = "docs/LGPL-2.1.txt"
           } else {
             $lgplUrls = @(
               "https://raw.githubusercontent.com/SteamRE/SteamKit/master/SteamKit2/LICENSE.txt",
-              "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
+              "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt",
+              "https://opensource.org/license/lgpl-2-1"
             )
             $downloaded = $false
             foreach ($u in $lgplUrls) {
-              try {
-                Invoke-WebRequest -Uri $u -OutFile "./LGPL-2.1.txt" -UseBasicParsing -TimeoutSec 20
-                if ((Test-Path "./LGPL-2.1.txt") -and (Get-Item "./LGPL-2.1.txt").Length -gt 1000) {
-                  $downloaded = $true
-                  break
+              for ($try = 1; $try -le 3; $try++) {
+                try {
+                  Invoke-WebRequest -Uri $u -OutFile "./LGPL-2.1.txt" -UseBasicParsing -TimeoutSec 30
+                  if ((Test-Path "./LGPL-2.1.txt") -and (Get-Item "./LGPL-2.1.txt").Length -gt 1000) {
+                    $downloaded = $true
+                    break
+                  }
+                } catch {
+                  Write-Warning "Attempt $try failed for $u : $_"
+                  Start-Sleep -Seconds 3
                 }
-              } catch {
-                Write-Warning "Failed to fetch LGPL-2.1 from $u : $_"
               }
+              if ($downloaded) { break }
             }
             if (-not $downloaded) {
               Write-Error "Could not download LGPL-2.1.txt from any source."
